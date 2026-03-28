@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI LinkedIn Post Crafter - Professional Content Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0077b5 0%, #00a0dc 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0077b5 0%, #00a0dc 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .api-section {
+            background: #E7F3F8;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            border-left: 4px solid #0077b5;
+        }
+
+        .api-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .label-hint {
+            font-weight: 400;
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #0077b5;
+            box-shadow: 0 0 0 3px rgba(0, 119, 181, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .button {
+            background: linear-gradient(135deg, #0077b5 0%, #00a0dc 100%);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 119, 181, 0.3);
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            padding: 25px;
+            background: #E7F3F8;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .result-header h3 {
+            color: #333;
+            font-size: 1.3em;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .copy-btn, .regenerate-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .regenerate-btn {
+            background: #0077b5;
+        }
+
+        .copy-btn:hover {
+            background: #059669;
+            transform: scale(1.05);
+        }
+
+        .regenerate-btn:hover {
+            background: #005885;
+            transform: scale(1.05);
+        }
+
+        .post-preview {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            position: relative;
+        }
+
+        .linkedin-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .linkedin-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0077b5 0%, #00a0dc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3em;
+        }
+
+        .linkedin-info {
+            flex: 1;
+        }
+
+        .linkedin-name {
+            font-weight: 700;
+            color: #000;
+            font-size: 1em;
+        }
+
+        .linkedin-title {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 2px;
+        }
+
+        .post-content {
+            line-height: 1.8;
+            color: #000;
+            font-size: 1em;
+            white-space: pre-wrap;
+        }
+
+        .post-stats {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .char-counter {
+            text-align: right;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        .char-counter.error {
+            color: #ef4444;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0077b5;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+            border-left: 4px solid #c33;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .info-box {
+            background: #E7F3F8;
+            border-left: 4px solid #0077b5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+            color: #004766;
+        }
+
+        .tips-section {
+            background: #f0fdf4;
+            border: 1px solid #10b981;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .tips-section h4 {
+            color: #065f46;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .tips-section ul {
+            margin-left: 20px;
+            color: #064e3b;
+        }
+
+        .tips-section li {
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.9em;
+            background: #E7F3F8;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 AI LinkedIn Post Crafter</h1>
+            <p>Create Engaging Professional Posts in Seconds</p>
+        </div>
+
+        <div class="content">
+            <div class="api-section">
+                <h3>🔑 API Configuration</h3>
+                <div class="info-box">
+                    Get your API key from <strong>platform.openai.com</strong> or <strong>console.anthropic.com</strong>
+                </div>
+                <div class="input-group">
+                    <label for="apiProvider">AI Provider</label>
+                    <select id="apiProvider">
+                        <option value="anthropic">Anthropic (Claude)</option>
+                        <option value="openai">OpenAI (GPT-4)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="apiKey">API Key</label>
+                    <input type="password" id="apiKey" placeholder="Enter your API key">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="postType">Post Type</label>
+                <select id="postType">
+                    <option value="thought-leadership">Thought Leadership</option>
+                    <option value="announcement">Company/Product Announcement</option>
+                    <option value="personal-story">Personal Story/Experience</option>
+                    <option value="tips">Tips & Advice</option>
+                    <option value="achievement">Achievement/Milestone</option>
+                    <option value="industry-news">Industry News Commentary</option>
+                    <option value="question">Question/Discussion Starter</option>
+                    <option value="job-posting">Job Posting</option>
+                    <option value="case-study">Case Study/Success Story</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="topic">Main Topic/Message *</label>
+                <input type="text" id="topic" placeholder="e.g., Lessons learned from scaling a startup">
+            </div>
+
+            <div class="input-group">
+                <label for="keyPoints">Key Points <span class="label-hint">(One per line)</span></label>
+                <textarea id="keyPoints" placeholder="Enter main points:&#10;&#10;• Started with 2 people&#10;• Grew to 50 in 2 years&#10;• Key was focusing on culture&#10;• Mistakes we made and learned from"></textarea>
+            </div>
+
+            <div class="two-column">
+                <div class="input-group">
+                    <label for="tone">Tone</label>
+                    <select id="tone">
+                        <option value="professional">Professional</option>
+                        <option value="conversational">Conversational</option>
+                        <option value="inspirational">Inspirational</option>
+                        <option value="educational">Educational</option>
+                        <option value="humorous">Humorous</option>
+                        <option value="thought-provoking">Thought-Provoking</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="length">Post Length</label>
+                    <select id="length">
+                        <option value="short">Short (600-900 chars)</option>
+                        <option value="medium">Medium (1000-1500 chars)</option>
+                        <option value="long">Long (1800-2500 chars)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Post Features</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeHashtags" checked>
+                    <label for="includeHashtags" style="margin: 0;">Include relevant hashtags</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeHook" checked>
+                    <label for="includeHook" style="margin: 0;">Start with attention-grabbing hook</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeCTA" checked>
+                    <label for="includeCTA" style="margin: 0;">Include call-to-action</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="includeEmojis">
+                    <label for="includeEmojis" style="margin: 0;">Use emojis (sparingly)</label>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="industry">Your Industry <span class="label-hint">(Optional)</span></label>
+                <input type="text" id="industry" placeholder="e.g., Software Development, Marketing, Finance">
+            </div>
+
+            <button class="button" onclick="generatePost()">Generate LinkedIn Post</button>
+
+            <div class="error" id="error"></div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Crafting your professional post...</p>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div class="result-header">
+                    <h3>📱 Post Preview</h3>
+                    <div class="action-buttons">
+                        <button class="copy-btn" onclick="copyPost()">Copy Post</button>
+                        <button class="regenerate-btn" onclick="generatePost()">Regenerate</button>
+                    </div>
+                </div>
+                <div class="post-preview">
+                    <div class="linkedin-header">
+                        <div class="linkedin-avatar">👤</div>
+                        <div class="linkedin-info">
+                            <div class="linkedin-name">Your Name</div>
+                            <div class="linkedin-title">Your Professional Title</div>
+                        </div>
+                    </div>
+                    <div class="post-content" id="postContent"></div>
+                    <div class="char-counter" id="charCounter"></div>
+                    <div class="post-stats">
+                        <span>👍 Like</span>
+                        <span>💬 Comment</span>
+                        <span>↪️ Share</span>
+                        <span>📤 Send</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tips-section">
+                <h4>💡 LinkedIn Posting Tips:</h4>
+                <ul>
+                    <li>Post during business hours (Tuesday-Thursday, 8-10 AM)</li>
+                    <li>Use line breaks for readability (max 2-3 lines per paragraph)</li>
+                    <li>First 2 lines are crucial - make them count</li>
+                    <li>Engage with comments within the first hour</li>
+                    <li>Tag relevant people/companies when appropriate</li>
+                    <li>Use 3-5 hashtags maximum</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer">
+            AI LinkedIn Post Crafter v1.0 | Grow Your Professional Network
+        </div>
+    </div>
+
+    <script>
+        function updateCharCounter(text) {
+            const counter = document.getElementById('charCounter');
+            const length = text.length;
+            counter.textContent = `${length} characters`;
+            
+            counter.classList.remove('warning', 'error');
+            if (length > 2500) {
+                counter.classList.add('error');
+            } else if (length > 2000) {
+                counter.classList.add('warning');
+            }
+        }
+
+        async function generatePost() {
+            const apiProvider = document.getElementById('apiProvider').value;
+            const apiKey = document.getElementById('apiKey').value;
+            const postType = document.getElementById('postType').value;
+            const topic = document.getElementById('topic').value;
+            const keyPoints = document.getElementById('keyPoints').value;
+            const tone = document.getElementById('tone').value;
+            const length = document.getElementById('length').value;
+            const includeHashtags = document.getElementById('includeHashtags').checked;
+            const includeHook = document.getElementById('includeHook').checked;
+            const includeCTA = document.getElementById('includeCTA').checked;
+            const includeEmojis = document.getElementById('includeEmojis').checked;
+            const industry = document.getElementById('industry').value;
+
+            const errorDiv = document.getElementById('error');
+            const loadingDiv = document.getElementById('loading');
+            const resultSection = document.getElementById('resultSection');
+
+            errorDiv.classList.remove('active');
+            resultSection.classList.remove('active');
+
+            if (!apiKey) {
+                errorDiv.textContent = 'Please enter your API key';
+                errorDiv.classList.add('active');
+                return;
+            }
+
+            if (!topic) {
+                errorDiv.textContent = 'Please enter a topic for your post';
+                errorDiv.classList.add('active');
+                return;
+            }
+
+            loadingDiv.classList.add('active');
+
+            const lengthGuide = {
+                short: '600-900 characters',
+                medium: '1000-1500 characters',
+                long: '1800-2500 characters'
+            };
+
+            const prompt = `Write a LinkedIn post with these specifications:
+
+Post Type: ${postType}
+Topic: ${topic}
+Tone: ${tone}
+Length: ${lengthGuide[length]}
+${industry ? `Industry: ${industry}` : ''}
+
+${keyPoints ? `Key Points to Include:\n${keyPoints}\n` : ''}
+
+Requirements:
+${includeHook ? '- Start with an attention-grabbing hook (first 1-2 lines)\n' : ''}
+- Use short paragraphs with line breaks for readability
+- Make it engaging and professional for LinkedIn
+- ${tone} tone throughout
+${includeCTA ? '- Include a call-to-action (question, invitation to comment, etc.)\n' : ''}
+${includeHashtags ? '- End with 3-5 relevant hashtags\n' : ''}
+${includeEmojis ? '- Use 1-2 emojis strategically (not excessive)\n' : '- Do NOT use emojis\n'}
+- Write in first person when appropriate
+- Keep it authentic and relatable
+
+LinkedIn best practices:
+- First 2 lines must hook the reader (they see this before "see more")
+- Use single-line spacing between short paragraphs
+- Target length: ${lengthGuide[length]}
+
+Write ONLY the post content, ready to copy and paste to LinkedIn.`;
+
+            try {
+                let postText;
+
+                if (apiProvider === 'anthropic') {
+                    const response = await fetch('https://api.anthropic.com/v1/messages', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-api-key': apiKey,
+                            'anthropic-version': '2023-06-01'
+                        },
+                        body: JSON.stringify({
+                            model: 'claude-3-5-sonnet-20241022',
+                            max_tokens: 2000,
+                            messages: [{
+                                role: 'user',
+                                content: prompt
+                            }]
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    postText = data.content[0].text;
+                } else {
+                    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`
+                        },
+                        body: JSON.stringify({
+                            model: 'gpt-4',
+                            messages: [{
+                                role: 'user',
+                                content: prompt
+                            }],
+                            max_tokens: 2000
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    postText = data.choices[0].message.content;
+                }
+
+                document.getElementById('postContent').textContent = postText.trim();
+                updateCharCounter(postText.trim());
+                resultSection.classList.add('active');
+                
+            } catch (error) {
+                errorDiv.textContent = `Error: ${error.message}. Please check your API key and try again.`;
+                errorDiv.classList.add('active');
+            } finally {
+                loadingDiv.classList.remove('active');
+            }
+        }
+
+        function copyPost() {
+            const postText = document.getElementById('postContent').textContent;
+            navigator.clipboard.writeText(postText).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                generatePost();
+            }
+        });
+    </script>
+</body>
+</html>
